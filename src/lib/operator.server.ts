@@ -65,6 +65,8 @@ async function routePoints(supabase: Db) {
 
 export interface CountedCell {
   routeNumber: number;
+  grade: string;
+  color: string;
   points: number;
   attempts: number;
   resultType: ResultType;
@@ -119,12 +121,17 @@ export async function loadLeaderboards(
       competitorId: c.id,
       fullName: `${c.first_name} ${c.last_name}`,
       category: c.category,
-      counted: summary.counted.map((r) => ({
-        routeNumber: r.routeNumber,
-        points: r.points,
-        attempts: r.attempts,
-        resultType: r.resultType,
-      })),
+      counted: summary.counted.map((r) => {
+        const route = routeByNumber.get(r.routeNumber);
+        return {
+          routeNumber: r.routeNumber,
+          grade: route?.grade ?? "",
+          color: route?.color ?? "",
+          points: r.points,
+          attempts: r.attempts,
+          resultType: r.resultType,
+        };
+      }),
       totalPoints: summary.totalPoints,
       totalAttempts: summary.totalAttempts,
       resultCount: summary.ordered.length,

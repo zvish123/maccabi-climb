@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { FormError } from "@/components/competition/brand";
 import { CompetitorDetailDialog } from "@/components/competition/competitor-detail-dialog";
+import { RouteSwatch } from "@/components/competition/route-swatch";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { LEADERBOARD_KEY, useOperatorRealtime } from "@/hooks/use-operator-realtime";
 import {
   CATEGORIES,
@@ -156,7 +158,8 @@ function ResultsTablePage() {
       {query.isError && <FormError>טעינת הטבלה נכשלה. רעננו את הדף.</FormError>}
 
       <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
-        <table className="w-full min-w-[900px] border-collapse text-sm">
+        <TooltipProvider delayDuration={100}>
+          <table className="w-full min-w-[900px] border-collapse text-sm">
           <thead>
             <tr className="bg-ink text-ink-foreground">
               <th rowSpan={2} className="px-3 py-2 text-center font-bold">
@@ -240,7 +243,30 @@ function ResultsTablePage() {
                     const cell = row.counted[i];
                     return (
                       <Fragment key={i}>
-                        <td className="border-r px-2 py-2.5 text-center">{cell?.routeNumber ?? ""}</td>
+                        <td className="border-r px-2 py-2.5 text-center">
+                          {cell && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="inline-block rounded px-1.5 py-0.5 underline decoration-dotted decoration-muted-foreground/60 underline-offset-4">
+                                  {cell.routeNumber}
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent
+                                side="top"
+                                className="rounded-lg border bg-popover px-3 py-2 text-popover-foreground shadow-md"
+                              >
+                                <div dir="rtl" className="flex items-center gap-2 text-xs">
+                                  <RouteSwatch color={cell.color} className="size-4" />
+                                  <span className="font-medium">{cell.color}</span>
+                                  <span className="text-muted-foreground">·</span>
+                                  <span dir="ltr" className="font-bold">
+                                    {cell.grade}
+                                  </span>
+                                </div>
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                        </td>
                         <td className="px-2 py-2.5 text-center">{cell?.points ?? ""}</td>
                         <td className="px-2 py-2.5 text-center text-muted-foreground">
                           {cell?.attempts ?? ""}
@@ -256,7 +282,8 @@ function ResultsTablePage() {
               );
             })}
           </tbody>
-        </table>
+          </table>
+        </TooltipProvider>
       </div>
 
       {openCompetitor && (
