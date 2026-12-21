@@ -10,33 +10,142 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticated/compete'
+import { Route as AuthenticatedMyResultsRouteImport } from './routes/_authenticated/my-results'
+import { Route as OperatorForgotPasswordRouteImport } from './routes/operator.forgot-password'
+import { Route as OperatorLoginRouteImport } from './routes/operator.login'
+import { Route as OperatorResetPasswordRouteImport } from './routes/operator.reset-password'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminSetupRouteImport } from './routes/_authenticated/admin/setup'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCompeteRoute = AuthenticatedCompeteRouteImport.update({
+  id: '/compete',
+  path: '/compete',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMyResultsRoute = AuthenticatedMyResultsRouteImport.update({
+  id: '/my-results',
+  path: '/my-results',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const OperatorForgotPasswordRoute = OperatorForgotPasswordRouteImport.update({
+  id: '/operator/forgot-password',
+  path: '/operator/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OperatorLoginRoute = OperatorLoginRouteImport.update({
+  id: '/operator/login',
+  path: '/operator/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OperatorResetPasswordRoute = OperatorResetPasswordRouteImport.update({
+  id: '/operator/reset-password',
+  path: '/operator/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const AuthenticatedAdminSetupRoute = AuthenticatedAdminSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/compete': typeof AuthenticatedCompeteRoute
+  '/my-results': typeof AuthenticatedMyResultsRoute
+  '/operator/forgot-password': typeof OperatorForgotPasswordRoute
+  '/operator/login': typeof OperatorLoginRoute
+  '/operator/reset-password': typeof OperatorResetPasswordRoute
+  '/admin/setup': typeof AuthenticatedAdminSetupRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/compete': typeof AuthenticatedCompeteRoute
+  '/my-results': typeof AuthenticatedMyResultsRoute
+  '/operator/forgot-password': typeof OperatorForgotPasswordRoute
+  '/operator/login': typeof OperatorLoginRoute
+  '/operator/reset-password': typeof OperatorResetPasswordRoute
+  '/admin/setup': typeof AuthenticatedAdminSetupRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/_authenticated/compete': typeof AuthenticatedCompeteRoute
+  '/_authenticated/my-results': typeof AuthenticatedMyResultsRoute
+  '/operator/forgot-password': typeof OperatorForgotPasswordRoute
+  '/operator/login': typeof OperatorLoginRoute
+  '/operator/reset-password': typeof OperatorResetPasswordRoute
+  '/_authenticated/admin/setup': typeof AuthenticatedAdminSetupRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/compete'
+    | '/my-results'
+    | '/operator/forgot-password'
+    | '/operator/login'
+    | '/operator/reset-password'
+    | '/admin/setup'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/compete'
+    | '/my-results'
+    | '/operator/forgot-password'
+    | '/operator/login'
+    | '/operator/reset-password'
+    | '/admin/setup'
+    | '/admin'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/_authenticated/admin'
+    | '/_authenticated/compete'
+    | '/_authenticated/my-results'
+    | '/operator/forgot-password'
+    | '/operator/login'
+    | '/operator/reset-password'
+    | '/_authenticated/admin/setup'
+    | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  OperatorForgotPasswordRoute: typeof OperatorForgotPasswordRoute
+  OperatorLoginRoute: typeof OperatorLoginRoute
+  OperatorResetPasswordRoute: typeof OperatorResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +157,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/compete': {
+      id: '/_authenticated/compete'
+      path: '/compete'
+      fullPath: '/compete'
+      preLoaderRoute: typeof AuthenticatedCompeteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/my-results': {
+      id: '/_authenticated/my-results'
+      path: '/my-results'
+      fullPath: '/my-results'
+      preLoaderRoute: typeof AuthenticatedMyResultsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/operator/forgot-password': {
+      id: '/operator/forgot-password'
+      path: '/operator/forgot-password'
+      fullPath: '/operator/forgot-password'
+      preLoaderRoute: typeof OperatorForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/operator/login': {
+      id: '/operator/login'
+      path: '/operator/login'
+      fullPath: '/operator/login'
+      preLoaderRoute: typeof OperatorLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/operator/reset-password': {
+      id: '/operator/reset-password'
+      path: '/operator/reset-password'
+      fullPath: '/operator/reset-password'
+      preLoaderRoute: typeof OperatorResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/setup': {
+      id: '/_authenticated/admin/setup'
+      path: '/setup'
+      fullPath: '/admin/setup'
+      preLoaderRoute: typeof AuthenticatedAdminSetupRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminSetupRoute: typeof AuthenticatedAdminSetupRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminSetupRoute: AuthenticatedAdminSetupRoute,
+    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
+  AuthenticatedCompeteRoute: typeof AuthenticatedCompeteRoute
+  AuthenticatedMyResultsRoute: typeof AuthenticatedMyResultsRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
+  AuthenticatedCompeteRoute: AuthenticatedCompeteRoute,
+  AuthenticatedMyResultsRoute: AuthenticatedMyResultsRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  OperatorForgotPasswordRoute: OperatorForgotPasswordRoute,
+  OperatorLoginRoute: OperatorLoginRoute,
+  OperatorResetPasswordRoute: OperatorResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
