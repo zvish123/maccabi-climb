@@ -10,11 +10,22 @@ import {
   signInForTokens,
   type SessionTokens,
 } from "./auth.server";
+import { createHmac } from "node:crypto";
+
 import { MIN_OPERATOR_PASSWORD } from "./competition";
 
 const OPERATOR_USERNAME = "admin";
-/** Used once, when the operator account is first created; must be replaced at first login. */
+/**
+ * Accepted only until the operator replaces it at first login. The account itself is created
+ * with an internal password, because the sign-in service refuses passwords this common.
+ */
 const INITIAL_PASSWORD = "12345678";
+
+function internalInitialPassword(): string {
+  const secret = process.env["COMPETITOR_AUTH_SECRET"];
+  if (!secret) throw new Error("COMPETITOR_AUTH_SECRET is not set");
+  return createHmac("sha256", secret).update("operator-initial").digest("hex");
+}
 const PLACEHOLDER_EMAIL = "operator@maccabi-climb.invalid";
 
 export type OperatorLoginResult =
@@ -35,7 +46,7 @@ async function getOrCreateAccount() {
 
   const created = await supabaseAdmin.auth.admin.createUser({
     email: PLACEHOLDER_EMAIL,
-    password: INITIAL_PASSWORD,
+    password: internalInitialPassword(),
     email_confirm: true,
   });
   if (!created.data.user) {
@@ -68,8 +79,12 @@ export async function loginOperator(
   let mustChange = false;
   if (name === OPERATOR_USERNAME) {
     const account = await getOrCreateAccount();
-    tokens = await signInForTokens(account.email ?? PLACEHOLDER_EMAIL, password);
     mustChange = account.must_change_password;
+    if (!mustChange) {
+      tokens = await signInForTokens(account.email ?? PLACEHOLDER_EMAIL, password);
+    } else if (password === INITIAL_PASSWORD) {
+      tokens = await signInForTokens(PLACEHOLDER_EMAIL, internalInitialPassword());
+    }
   }
 
   if (!tokens) {
@@ -97,12 +112,16 @@ function assertPassword(password: string) {
   }
 }
 
+export type NewPasswordResult =
+  | { status: "ok"; session: SessionTokens }
+  | { status: "weak_password" };
+
 export async function completeOperatorSetup(
   supabase: SupabaseClient<Database>,
   userId: string,
   password: string,
   email: string,
-): Promise<SessionTokens> {
+): Promise<NewPasswordResult> {
   await assertAdminRole(supabase, userId);
   assertPassword(password);
   const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, {
@@ -110,6 +129,7 @@ export async function completeOperatorSetup(
     email,
     email_confirm: true,
   });
+  if (error?.code === "weak_password") return { status: "weak_password" };
   if (error) throw new Error("Saving the new password failed");
   const saved = await supabaseAdmin
     .from("admin_account")
@@ -118,7 +138,10 @@ export async function completeOperatorSetup(
   if (saved.error) throw new Error("Saving the account failed");
   const tokens = await signInForTokens(email, password);
   if (!tokens) throw new Error("Sign-in failed");
-  return { access_token: tokens.access_token, refresh_token: tokens.refresh_token };
+  return {
+    status: "ok",
+    session: { access_token: tokens.access_token, refresh_token: tokens.refresh_token },
+  };
 }
 
 /** Sets a new password for the operator who arrived through the emailed one-time link. */
@@ -126,11 +149,13 @@ export async function resetOperatorPassword(
   supabase: SupabaseClient<Database>,
   userId: string,
   password: string,
-): Promise<void> {
+): Promise<{ status: "ok" } | { status: "weak_password" }> {
   await assertAdminRole(supabase, userId);
   assertPassword(password);
   const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, { password });
+  if (error?.code === "weak_password") return { status: "weak_password" };
   if (error) throw new Error("Saving the new password failed");
+  return { status: "ok" };
 }
 
 /** Sends the reset link only when the address is the operator's; never says which case it was. */

@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Scoring and ranking live only in `src/lib/scoring.server.ts` and are called from `*.server.ts`; the browser never computes points, counted routes or places. Why: the owner requires server-side scoring.
+- Competitors and the operator are Supabase Auth users. Competitor credentials are derived on the server from the national ID with `COMPETITOR_AUTH_SECRET`; public sign-up stays disabled. Why: ID-only login without letting anyone bypass the attempt limit.
+- Full national IDs live only in `competitor_identities` (service role only); every DTO sent to a browser carries `id_last4` at most. Why: privacy rule.
+- Competitor and operator result writes go straight from the browser through RLS (`src/lib/results-client.ts`); competitor rows are changed only through the `srv_*` SQL functions called by server code. Why: open/close enforcement and the change log are in the database and cannot be skipped.
+- `audit_log` is written only by the `audit_row` trigger; no code inserts, updates or deletes it. Why: the log must be tamper-proof.
+- Login limits are ad-hoc counters in `login_attempts` (no platform rate limiter exists); the owner accepted this trade-off.
+- Operator pages are under `/admin/*` (gated), operator sign-in pages under `/operator/*` (public). Operator permissions in RLS go through `is_operator()`, which is false until the initial password is replaced.

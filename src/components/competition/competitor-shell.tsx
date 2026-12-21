@@ -42,8 +42,7 @@ export function CompetitorShell({
 }) {
   const signOut = useSignOut("/");
   const tab =
-    "flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-semibold text-muted-foreground";
-  const activeTab = { className: cn(tab, "text-primary") };
+    "flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-semibold text-muted-foreground data-[status=active]:text-primary";
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -72,11 +71,11 @@ export function CompetitorShell({
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t bg-card">
         <div className="mx-auto flex max-w-md">
-          <Link to="/compete" className={tab} activeProps={activeTab}>
+          <Link to="/compete" className={tab}>
             <PencilLine className="size-5" />
             הזנת תוצאה
           </Link>
-          <Link to="/my-results" className={tab} activeProps={activeTab}>
+          <Link to="/my-results" className={tab}>
             <ListChecks className="size-5" />
             התוצאות שלי
           </Link>

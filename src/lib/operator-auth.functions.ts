@@ -30,10 +30,9 @@ export const operatorCompleteSetup = createServerFn({ method: "POST" })
 export const operatorResetPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ password: z.string().min(10).max(200) }).parse(d))
-  .handler(async ({ data, context }) => {
-    await resetOperatorPassword(context.supabase, context.userId, data.password);
-    return { ok: true };
-  });
+  .handler(async ({ data, context }) =>
+    resetOperatorPassword(context.supabase, context.userId, data.password),
+  );
 
 export const operatorRequestReset = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ email: z.string().trim().email().max(255) }).parse(d))

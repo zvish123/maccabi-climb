@@ -45,7 +45,13 @@ function ResetPasswordPage() {
 
   const mutation = useMutation({
     mutationFn: () => resetPassword({ data: { password } }),
-    onSuccess: () => navigate({ to: "/admin", replace: true }),
+    onSuccess: (result) => {
+      if (result.status === "weak_password") {
+        setError("הסיסמה הזו מופיעה ברשימות של סיסמאות נפוצות או שדלפו. בחרו סיסמה אחרת.");
+        return;
+      }
+      navigate({ to: "/admin", replace: true });
+    },
     onError: () => setError("קביעת הסיסמה נכשלה. ייתכן שהקישור כבר נוצל; בקשו קישור חדש."),
   });
 

@@ -74,11 +74,7 @@ function AdminLayout() {
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.exact }}
-              className="whitespace-nowrap rounded-t-lg px-4 py-2.5 text-sm font-semibold text-ink-foreground/75"
-              activeProps={{
-                className:
-                  "whitespace-nowrap rounded-t-lg px-4 py-2.5 text-sm font-bold bg-background text-foreground",
-              }}
+              className="whitespace-nowrap rounded-t-lg px-4 py-2.5 text-sm font-semibold text-ink-foreground/75 data-[status=active]:bg-background data-[status=active]:font-bold data-[status=active]:text-foreground"
             >
               {item.label}
             </Link>

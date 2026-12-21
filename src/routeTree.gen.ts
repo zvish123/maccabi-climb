@@ -18,6 +18,9 @@ import { Route as OperatorForgotPasswordRouteImport } from './routes/operator.fo
 import { Route as OperatorLoginRouteImport } from './routes/operator.login'
 import { Route as OperatorResetPasswordRouteImport } from './routes/operator.reset-password'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminCompetitionRouteImport } from './routes/_authenticated/admin/competition'
+import { Route as AuthenticatedAdminCompetitorsRouteImport } from './routes/_authenticated/admin/competitors'
+import { Route as AuthenticatedAdminLogRouteImport } from './routes/_authenticated/admin/log'
 import { Route as AuthenticatedAdminSetupRouteImport } from './routes/_authenticated/admin/setup'
 
 const IndexRoute = IndexRouteImport.update({
@@ -64,6 +67,23 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminCompetitionRoute =
+  AuthenticatedAdminCompetitionRouteImport.update({
+    id: '/competition',
+    path: '/competition',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminCompetitorsRoute =
+  AuthenticatedAdminCompetitorsRouteImport.update({
+    id: '/competitors',
+    path: '/competitors',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminLogRoute = AuthenticatedAdminLogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedAdminSetupRoute = AuthenticatedAdminSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
@@ -78,6 +98,9 @@ export interface FileRoutesByFullPath {
   '/operator/forgot-password': typeof OperatorForgotPasswordRoute
   '/operator/login': typeof OperatorLoginRoute
   '/operator/reset-password': typeof OperatorResetPasswordRoute
+  '/admin/competition': typeof AuthenticatedAdminCompetitionRoute
+  '/admin/competitors': typeof AuthenticatedAdminCompetitorsRoute
+  '/admin/log': typeof AuthenticatedAdminLogRoute
   '/admin/setup': typeof AuthenticatedAdminSetupRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -88,6 +111,9 @@ export interface FileRoutesByTo {
   '/operator/forgot-password': typeof OperatorForgotPasswordRoute
   '/operator/login': typeof OperatorLoginRoute
   '/operator/reset-password': typeof OperatorResetPasswordRoute
+  '/admin/competition': typeof AuthenticatedAdminCompetitionRoute
+  '/admin/competitors': typeof AuthenticatedAdminCompetitorsRoute
+  '/admin/log': typeof AuthenticatedAdminLogRoute
   '/admin/setup': typeof AuthenticatedAdminSetupRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -101,6 +127,9 @@ export interface FileRoutesById {
   '/operator/forgot-password': typeof OperatorForgotPasswordRoute
   '/operator/login': typeof OperatorLoginRoute
   '/operator/reset-password': typeof OperatorResetPasswordRoute
+  '/_authenticated/admin/competition': typeof AuthenticatedAdminCompetitionRoute
+  '/_authenticated/admin/competitors': typeof AuthenticatedAdminCompetitorsRoute
+  '/_authenticated/admin/log': typeof AuthenticatedAdminLogRoute
   '/_authenticated/admin/setup': typeof AuthenticatedAdminSetupRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -114,6 +143,9 @@ export interface FileRouteTypes {
     | '/operator/forgot-password'
     | '/operator/login'
     | '/operator/reset-password'
+    | '/admin/competition'
+    | '/admin/competitors'
+    | '/admin/log'
     | '/admin/setup'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -124,6 +156,9 @@ export interface FileRouteTypes {
     | '/operator/forgot-password'
     | '/operator/login'
     | '/operator/reset-password'
+    | '/admin/competition'
+    | '/admin/competitors'
+    | '/admin/log'
     | '/admin/setup'
     | '/admin'
   id:
@@ -136,6 +171,9 @@ export interface FileRouteTypes {
     | '/operator/forgot-password'
     | '/operator/login'
     | '/operator/reset-password'
+    | '/_authenticated/admin/competition'
+    | '/_authenticated/admin/competitors'
+    | '/_authenticated/admin/log'
     | '/_authenticated/admin/setup'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -213,6 +251,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/competition': {
+      id: '/_authenticated/admin/competition'
+      path: '/competition'
+      fullPath: '/admin/competition'
+      preLoaderRoute: typeof AuthenticatedAdminCompetitionRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/competitors': {
+      id: '/_authenticated/admin/competitors'
+      path: '/competitors'
+      fullPath: '/admin/competitors'
+      preLoaderRoute: typeof AuthenticatedAdminCompetitorsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/log': {
+      id: '/_authenticated/admin/log'
+      path: '/log'
+      fullPath: '/admin/log'
+      preLoaderRoute: typeof AuthenticatedAdminLogRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/setup': {
       id: '/_authenticated/admin/setup'
       path: '/setup'
@@ -224,12 +283,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminCompetitionRoute: typeof AuthenticatedAdminCompetitionRoute
+  AuthenticatedAdminCompetitorsRoute: typeof AuthenticatedAdminCompetitorsRoute
+  AuthenticatedAdminLogRoute: typeof AuthenticatedAdminLogRoute
   AuthenticatedAdminSetupRoute: typeof AuthenticatedAdminSetupRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminCompetitionRoute: AuthenticatedAdminCompetitionRoute,
+    AuthenticatedAdminCompetitorsRoute: AuthenticatedAdminCompetitorsRoute,
+    AuthenticatedAdminLogRoute: AuthenticatedAdminLogRoute,
     AuthenticatedAdminSetupRoute: AuthenticatedAdminSetupRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }

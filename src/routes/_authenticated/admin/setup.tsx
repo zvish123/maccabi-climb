@@ -38,8 +38,12 @@ function SetupPage() {
 
   const mutation = useMutation({
     mutationFn: () => completeSetup({ data: { password, email: email.trim() } }),
-    onSuccess: async (session) => {
-      await applySession(session);
+    onSuccess: async (result) => {
+      if (result.status === "weak_password") {
+        setError("הסיסמה הזו מופיעה ברשימות של סיסמאות נפוצות או שדלפו. בחרו סיסמה אחרת.");
+        return;
+      }
+      await applySession(result.session);
       await queryClient.invalidateQueries({ queryKey: ["operator-state"] });
       navigate({ to: "/admin", replace: true });
     },

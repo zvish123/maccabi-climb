@@ -85,7 +85,7 @@ function MyResultsPage() {
                   )}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {RESULT_LABELS[result.resultType]} · {result.attempts} ניסיונות
+                  {result.attempts} ניסיונות · {RESULT_LABELS[result.resultType]}
                 </p>
               </div>
               <p className="text-left">

@@ -111,7 +111,7 @@ function CompetePage() {
                 {result ? (
                   <span className="flex items-center gap-1 text-xs font-bold text-primary">
                     <Check className="size-3.5" />
-                    {RESULT_LABELS[result.resultType]} · {result.attempts} ניסיונות
+                    {result.attempts} ניסיונות · {RESULT_LABELS[result.resultType]}
                   </span>
                 ) : (
                   <span className="text-xs text-muted-foreground">טרם הוזן</span>
