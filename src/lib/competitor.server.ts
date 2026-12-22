@@ -17,6 +17,7 @@ import {
   type CompetitionStatus,
   type ResultType,
 } from "./competition";
+import { retryCompetitorSignIn } from "./competitor-login-retry";
 import { pointsFor, summarize, type ScoredResult } from "./scoring.server";
 
 /** Competitor login attempts allowed per minute from one IP address. */
@@ -26,7 +27,8 @@ export type CompetitorAuthResult =
   | { status: "ok"; session: SessionTokens }
   | { status: "not_registered" }
   | { status: "invalid_id" }
-  | { status: "rate_limited" };
+  | { status: "rate_limited" }
+  | { status: "temporarily_unavailable" };
 
 async function withinLoginLimit(): Promise<boolean> {
   const { data, error } = await supabaseAdmin.rpc("srv_rate_limit", {
@@ -49,11 +51,12 @@ async function findCompetitorId(nationalId: string): Promise<string | null> {
   return data?.competitor_id ?? null;
 }
 
-async function tokensFor(nationalId: string): Promise<SessionTokens> {
+async function tokensFor(nationalId: string): Promise<SessionTokens | null> {
   const { email, password } = competitorCredentials(nationalId);
-  const tokens = await signInForTokens(email, password);
-  if (!tokens) throw new Error("Sign-in failed");
-  return { access_token: tokens.access_token, refresh_token: tokens.refresh_token };
+  const tokens = await retryCompetitorSignIn(() => signInForTokens(email, password));
+  return tokens
+    ? { access_token: tokens.access_token, refresh_token: tokens.refresh_token }
+    : null;
 }
 
 export async function loginCompetitor(rawId: string): Promise<CompetitorAuthResult> {
@@ -61,7 +64,8 @@ export async function loginCompetitor(rawId: string): Promise<CompetitorAuthResu
   if (!nationalId || !isValidNationalId(nationalId)) return { status: "invalid_id" };
   if (!(await withinLoginLimit())) return { status: "rate_limited" };
   if (!(await findCompetitorId(nationalId))) return { status: "not_registered" };
-  return { status: "ok", session: await tokensFor(nationalId) };
+  const session = await tokensFor(nationalId);
+  return session ? { status: "ok", session } : { status: "temporarily_unavailable" };
 }
 
 export interface NewCompetitor {
@@ -129,7 +133,8 @@ export async function registerCompetitor(input: {
     // Already registered: the ID alone signs them in, exactly like a returning login.
     if (!(error instanceof Error) || error.message !== "ID_TAKEN") throw error;
   }
-  return { status: "ok", session: await tokensFor(nationalId) };
+  const session = await tokensFor(nationalId);
+  return session ? { status: "ok", session } : { status: "temporarily_unavailable" };
 }
 
 export interface RouteDto {

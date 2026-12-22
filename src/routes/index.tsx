@@ -48,7 +48,8 @@ export const Route = createFileRoute("/")({
 const MESSAGES = {
   invalid_id: "מספר תעודת הזהות אינו תקין. בדקו שהקלדתם את כל הספרות, כולל ספרת הביקורת.",
   rate_limited: "יותר מדי ניסיונות כניסה. המתינו דקה ונסו שוב.",
-  network: "אין חיבור לשרת. בדקו את הקליטה ונסו שוב.",
+  temporarily_unavailable: "הכניסה לא הצליחה אחרי כמה ניסיונות אוטומטיים. המתינו כמה שניות ונסו שוב.",
+  network: "הכניסה נכשלה. בדקו את הקליטה ונסו שוב.",
 } as const;
 
 function Index() {
@@ -172,7 +173,7 @@ function Index() {
                 className="h-14 w-full text-lg font-bold"
                 disabled={loginMutation.isPending}
               >
-                {loginMutation.isPending ? "בודק…" : "כניסה"}
+                {loginMutation.isPending ? "מתחברים…" : "כניסה"}
               </Button>
               <p className="text-center text-xs text-muted-foreground">
                 פעם ראשונה? הקלידו את מספר תעודת הזהות ונעבור להרשמה.

@@ -14,4 +14,5 @@
 - [ ] Later (owner go-ahead): publish at maccabi-climb.lovable.app
 - [ ] Owner decision: clear the test entries my check left in the change log (cannot be done without approval)
 - [ ] Not checked: the emailed password-reset link (needs the operator's real mailbox)
-- [ ] Owner decision (from the load test): many competitors signing in within the same few seconds get refused by the sign-in service's own limit (about 40 of 100 simultaneous sign-ins succeeded, each taking up to 4 s). Options: automatic retry with a "please wait" message, or have competitors register before the day.
+- [x] Automatic competitor sign-in retries with "מתחברים…" and a clear final failure (from the load-test finding)
+- [ ] Recommendation: have competitors register before the day to avoid a simultaneous sign-in burst
