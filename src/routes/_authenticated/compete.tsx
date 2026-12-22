@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Minus, Plus, Trash2 } from "lucide-react";
+import { Check, ListOrdered, Minus, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -32,7 +32,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MY_DATA_KEY, useMyData } from "@/hooks/use-my-data";
-import { RESULT_LABELS, type ResultType } from "@/lib/competition";
+import { RESULT_LABELS, uniqueGradeScores, type ResultType } from "@/lib/competition";
 import type { MyResultDto, RouteDto } from "@/lib/competitor.server";
 import {
   SaveError,
@@ -47,7 +47,14 @@ export const Route = createFileRoute("/_authenticated/compete")({
   head: () => ({
     meta: [
       { title: "הזנת תוצאה – אליפות מכבי הפתוחה 2026" },
-      { name: "description", content: "בחירת מסלול והזנת תוצאה בתחרות." },
+      { name: "description", content: "בחירת מסלול, צפייה בטבלת הדירוגים והזנת תוצאה בתחרות." },
+      { property: "og:title", content: "הזנת תוצאה – אליפות מכבי הפתוחה 2026" },
+      {
+        property: "og:description",
+        content: "בחירת מסלול, צפייה בטבלת הדירוגים והזנת תוצאה בתחרות.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -62,6 +69,7 @@ const BLOCKED_TEXT = {
 function CompetePage() {
   const query = useMyData();
   const [selected, setSelected] = useState<RouteDto | null>(null);
+  const [showGradeScores, setShowGradeScores] = useState(false);
 
   if (query.isPending) return <LoadingScreen />;
   if (query.isError) return <LoadError onRetry={() => query.refetch()} />;
@@ -69,6 +77,7 @@ function CompetePage() {
   if (!data.competitor) return <LoadingScreen />;
 
   const resultByRoute = new Map(data.results.map((r) => [r.routeNumber, r]));
+  const gradeScores = uniqueGradeScores(data.routes);
   const open = data.status === "open";
 
   return (
@@ -127,6 +136,46 @@ function CompetePage() {
           );
         })}
       </ul>
+
+      <Button
+        variant="outline"
+        className="mt-4 h-12 w-full border-2 text-base font-bold"
+        onClick={() => setShowGradeScores(true)}
+      >
+        <ListOrdered />
+        טבלת דירוגים וניקוד
+      </Button>
+
+      <Dialog open={showGradeScores} onOpenChange={setShowGradeScores}>
+        <DialogContent className="max-h-[85vh] max-w-sm gap-4 overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">דירוגים וניקוד</DialogTitle>
+            <DialogDescription>הניקוד המתקבל בכל דירוג עבור Top או Zone.</DialogDescription>
+          </DialogHeader>
+          <div className="overflow-hidden rounded-xl border">
+            <table className="w-full border-collapse text-center">
+              <thead className="bg-ink text-ink-foreground">
+                <tr>
+                  <th className="px-3 py-3 font-bold">דירוג</th>
+                  <th className="px-3 py-3 font-bold">Top</th>
+                  <th className="px-3 py-3 font-bold">Zone</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gradeScores.map((route) => (
+                  <tr key={route.grade} className="border-t">
+                    <td dir="ltr" className="px-3 py-2.5 font-display text-lg font-extrabold">
+                      {route.grade}
+                    </td>
+                    <td className="px-3 py-2.5 font-bold">{route.topPoints}</td>
+                    <td className="px-3 py-2.5 font-bold">{route.zonePoints}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {selected && (
         <ResultDialog

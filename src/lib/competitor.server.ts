@@ -141,6 +141,8 @@ export interface RouteDto {
   routeNumber: number;
   grade: string;
   color: string;
+  topPoints: number;
+  zonePoints: number;
 }
 export interface MyResultDto extends RouteDto {
   resultType: ResultType;
@@ -206,13 +208,21 @@ export async function loadMyData(
       settingsRes.data?.opens_at ?? null,
       settingsRes.data?.closes_at ?? null,
     ),
-    routes: routes.map((r) => ({ routeNumber: r.route_number, grade: r.grade, color: r.color })),
+    routes: routes.map((r) => ({
+      routeNumber: r.route_number,
+      grade: r.grade,
+      color: r.color,
+      topPoints: r.top_points,
+      zonePoints: r.zone_points,
+    })),
     results: summary.ordered.map((r) => {
       const route = routeByNumber.get(r.routeNumber);
       return {
         routeNumber: r.routeNumber,
         grade: route?.grade ?? "",
         color: route?.color ?? "",
+        topPoints: route?.top_points ?? 0,
+        zonePoints: route?.zone_points ?? 0,
         resultType: r.resultType,
         attempts: r.attempts,
         points: r.points,

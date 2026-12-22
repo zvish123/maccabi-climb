@@ -16,4 +16,5 @@
 - [ ] Not checked on screen: the Zone→Top message in the competitor form (a check would write to the cleaned change log); the database rule itself was exercised
 - [ ] Not checked: the emailed password-reset link (needs the operator's real mailbox)
 - [x] Automatic competitor sign-in retries with "מתחברים…" and a clear final failure (from the load-test finding)
+- [x] Competitor-only grade table: one row per grade with Top and Zone points
 - [ ] Recommendation: have competitors register before the day to avoid a simultaneous sign-in burst

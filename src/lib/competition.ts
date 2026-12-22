@@ -52,6 +52,21 @@ export function categoriesIn(category: AnyCategory): readonly Category[] {
 export type ResultType = "top" | "zone";
 export const RESULT_LABELS: Record<ResultType, string> = { top: "Top", zone: "Zone" };
 
+export interface GradeScore {
+  grade: string;
+  topPoints: number;
+  zonePoints: number;
+}
+
+/** One row per grade, in route order; routes of the same grade carry the same points. */
+export function uniqueGradeScores<T extends GradeScore>(routes: readonly T[]): T[] {
+  const byGrade = new Map<string, T>();
+  for (const route of routes) {
+    if (!byGrade.has(route.grade)) byGrade.set(route.grade, route);
+  }
+  return Array.from(byGrade.values());
+}
+
 /** Hold colors as written in the routes table, mapped to a swatch color. */
 const ROUTE_COLORS: Record<string, string> = {
   ירוק: "#2e9e4f",
