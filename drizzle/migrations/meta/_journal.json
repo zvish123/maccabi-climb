@@ -8,6 +8,13 @@
       "when": 1797881578317,
       "tag": "0000_competition_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797947892336,
+      "tag": "0001_remove_load_test_audit_rows",
+      "breakpoints": true
     }
   ]
 }
