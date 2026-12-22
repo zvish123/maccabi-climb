@@ -12,7 +12,8 @@
 - [x] 10. End-to-end check on phone and desktop
 - [ ] Later (waits on owner buying a domain): email results with Excel attachment
 - [ ] Later (owner go-ahead): publish at maccabi-climb.lovable.app
-- [ ] Owner decision: clear the earlier test entries my checks left in the change log (the 2,424 load-test rows were removed; no other rows were deleted)
+- [x] Test data wiped (results, competitors, change log, login attempts), new 28-route table loaded, route-by-route tie-break, Zone→Top attempts rule
+- [ ] Not checked on screen: the Zone→Top message in the competitor form (a check would write to the cleaned change log); the database rule itself was exercised
 - [ ] Not checked: the emailed password-reset link (needs the operator's real mailbox)
 - [x] Automatic competitor sign-in retries with "מתחברים…" and a clear final failure (from the load-test finding)
 - [ ] Recommendation: have competitors register before the day to avoid a simultaneous sign-in burst
