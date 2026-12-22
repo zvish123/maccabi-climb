@@ -34,6 +34,7 @@ function MyResultsPage() {
       name={`${data.competitor.firstName} ${data.competitor.lastName}`}
       category={data.competitor.category}
       status={data.status}
+      routes={data.routes}
     >
       <h1 className="text-2xl font-extrabold">התוצאות שלי</h1>
 

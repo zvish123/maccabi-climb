@@ -1,10 +1,23 @@
 import { Link } from "@tanstack/react-router";
-import { ListChecks, LogOut, PencilLine } from "lucide-react";
-import type { ReactNode } from "react";
+import { ListChecks, ListOrdered, LogOut, PencilLine } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useSignOut } from "@/hooks/use-sign-out";
-import { CATEGORY_LABELS, type Category, type CompetitionStatus } from "@/lib/competition";
+import {
+  CATEGORY_LABELS,
+  uniqueGradeScores,
+  type Category,
+  type CompetitionStatus,
+  type GradeScore,
+} from "@/lib/competition";
 import { cn } from "@/lib/utils";
 
 const STATUS_TEXT: Record<CompetitionStatus, string> = {
@@ -33,14 +46,18 @@ export function CompetitorShell({
   name,
   category,
   status,
+  routes,
   children,
 }: {
   name: string;
   category: Category;
   status: CompetitionStatus;
+  routes: readonly GradeScore[];
   children: ReactNode;
 }) {
   const signOut = useSignOut("/");
+  const [showGradeScores, setShowGradeScores] = useState(false);
+  const gradeScores = uniqueGradeScores(routes);
   const tab =
     "flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-semibold text-muted-foreground data-[status=active]:text-primary";
 
@@ -75,12 +92,51 @@ export function CompetitorShell({
             <PencilLine className="size-5" />
             הזנת תוצאה
           </Link>
+          <button
+            type="button"
+            onClick={() => setShowGradeScores(true)}
+            className={cn(tab, showGradeScores && "text-primary")}
+          >
+            <ListOrdered className="size-5" />
+            דירוגים וניקוד
+          </button>
           <Link to="/my-results" className={tab}>
             <ListChecks className="size-5" />
             התוצאות שלי
           </Link>
         </div>
       </nav>
+
+      <Dialog open={showGradeScores} onOpenChange={setShowGradeScores}>
+        <DialogContent className="max-h-[85vh] max-w-sm gap-4 overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">דירוגים וניקוד</DialogTitle>
+            <DialogDescription>הניקוד המתקבל בכל דירוג עבור Top או Zone.</DialogDescription>
+          </DialogHeader>
+          <div className="overflow-hidden rounded-xl border">
+            <table className="w-full border-collapse text-center">
+              <thead className="bg-ink text-ink-foreground">
+                <tr>
+                  <th className="px-3 py-3 font-bold">דירוג</th>
+                  <th className="px-3 py-3 font-bold">Top</th>
+                  <th className="px-3 py-3 font-bold">Zone</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gradeScores.map((route) => (
+                  <tr key={route.grade} className="border-t">
+                    <td dir="ltr" className="px-3 py-2.5 font-display text-lg font-extrabold">
+                      {route.grade}
+                    </td>
+                    <td className="px-3 py-2.5 font-bold">{route.topPoints}</td>
+                    <td className="px-3 py-2.5 font-bold">{route.zonePoints}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
