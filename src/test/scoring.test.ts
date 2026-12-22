@@ -47,6 +47,7 @@ describe("ranking", () => {
     totalPoints,
     totalAttempts,
     resultCount,
+    counted: [],
   });
 
   it("ranks by points, then by fewer attempts", () => {
@@ -68,6 +69,54 @@ describe("ranking", () => {
     expect(ranked.map((x) => [x.id, x.rank])).toEqual([
       ["a", 1],
       ["none", null],
+    ]);
+  });
+});
+
+describe("tie-break by counted routes", () => {
+  // [route, points, attempts], with the points of the route table.
+  const competitor = (id: string, rows: [number, number, number][]) => {
+    const s = summarize(rows.map(([route, points, attempts]) => r(route, points, attempts)));
+    return {
+      id,
+      totalPoints: s.totalPoints,
+      totalAttempts: s.totalAttempts,
+      resultCount: s.ordered.length,
+      counted: s.counted,
+    };
+  };
+
+  it("decides by the points of the first route", () => {
+    // A: 27 Top (77) in 2, 25 Top (58), 10 Top (15), 2 Top (6).
+    const a = competitor("a", [[27, 77, 2], [25, 58, 1], [10, 15, 1], [2, 6, 1]]);
+    // B: 26 Top (67), 24 Top (50) in 2, 22 Zone (24), 11 Top (15).
+    const b = competitor("b", [[26, 67, 1], [24, 50, 2], [22, 24, 1], [11, 15, 1]]);
+    expect([a.totalPoints, a.totalAttempts]).toEqual([156, 5]);
+    expect([b.totalPoints, b.totalAttempts]).toEqual([156, 5]);
+    expect(rank([b, a]).map((x) => [x.id, x.rank])).toEqual([
+      ["a", 1],
+      ["b", 2],
+    ]);
+  });
+
+  it("decides by the attempts of the second route", () => {
+    const a = competitor("a", [[27, 77, 1], [25, 58, 2], [10, 15, 1], [2, 6, 1]]);
+    const b = competitor("b", [[27, 77, 1], [25, 58, 1], [11, 15, 2], [3, 6, 1]]);
+    expect([a.totalPoints, a.totalAttempts]).toEqual([156, 5]);
+    expect([b.totalPoints, b.totalAttempts]).toEqual([156, 5]);
+    expect(rank([a, b]).map((x) => [x.id, x.rank])).toEqual([
+      ["b", 1],
+      ["a", 2],
+    ]);
+  });
+
+  it("shares a place when all four routes are identical", () => {
+    const rows: [number, number, number][] = [[27, 77, 1], [25, 58, 2], [10, 15, 1], [2, 6, 1]];
+    const ranked = rank([competitor("a", rows), competitor("b", rows), competitor("c", [[1, 4, 1]])]);
+    expect(ranked.map((x) => [x.id, x.rank])).toEqual([
+      ["a", 1],
+      ["b", 1],
+      ["c", 3],
     ]);
   });
 });

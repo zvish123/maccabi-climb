@@ -45,28 +45,51 @@ export interface Rankable {
   totalPoints: number;
   totalAttempts: number;
   resultCount: number;
+  /** The counted routes in the order `summarize` returns them (best first). */
+  counted: readonly Pick<ScoredResult, "points" | "attempts">[];
+}
+
+/**
+ * Tie-break between equal totals: compares the counted routes one by one, best first, by
+ * points descending and then attempts ascending, and stops at the first that differs.
+ * A missing route is worse than any result.
+ */
+function compareCounted(a: Rankable, b: Rankable): number {
+  for (let i = 0; i < COUNTED_ROUTES; i++) {
+    const ra = a.counted[i];
+    const rb = b.counted[i];
+    if (!ra && !rb) return 0;
+    if (!ra) return 1;
+    if (!rb) return -1;
+    const diff = rb.points - ra.points || ra.attempts - rb.attempts;
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+function compareEntries(a: Rankable, b: Rankable): number {
+  return (
+    b.totalPoints - a.totalPoints || a.totalAttempts - b.totalAttempts || compareCounted(a, b)
+  );
 }
 
 export type Ranked<T> = T & { rank: number | null };
 
 /**
- * Orders by total points descending, then total attempts ascending. Equal points and attempts
- * share a place and the next place skips (1, 1, 3). Competitors without results come last
- * with no place.
+ * Orders by total points descending, then total attempts ascending, then route by route over
+ * the counted routes. Competitors equal on all of these share a place and the next place
+ * skips (1, 1, 3). Competitors without results come last with no place.
  */
 export function rank<T extends Rankable>(entries: readonly T[]): Ranked<T>[] {
   const withResults = entries
     .filter((e) => e.resultCount > 0)
-    .sort((a, b) => b.totalPoints - a.totalPoints || a.totalAttempts - b.totalAttempts);
+    .sort(compareEntries);
   const withoutResults = entries.filter((e) => e.resultCount === 0);
 
   const ranked: Ranked<T>[] = [];
   withResults.forEach((entry, index) => {
     const previous = ranked[index - 1];
-    const tied =
-      previous !== undefined &&
-      previous.totalPoints === entry.totalPoints &&
-      previous.totalAttempts === entry.totalAttempts;
+    const tied = previous !== undefined && compareEntries(previous, entry) === 0;
     ranked.push({ ...entry, rank: tied ? previous.rank : index + 1 });
   });
   for (const entry of withoutResults) ranked.push({ ...entry, rank: null });

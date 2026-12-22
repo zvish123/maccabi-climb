@@ -34,7 +34,13 @@ import { Label } from "@/components/ui/label";
 import { MY_DATA_KEY, useMyData } from "@/hooks/use-my-data";
 import { RESULT_LABELS, type ResultType } from "@/lib/competition";
 import type { MyResultDto, RouteDto } from "@/lib/competitor.server";
-import { SaveError, deleteResult, retryOnNetwork, saveResult } from "@/lib/results-client";
+import {
+  SaveError,
+  deleteResult,
+  retryOnNetwork,
+  saveResult,
+  zoneToTopMessage,
+} from "@/lib/results-client";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/compete")({
@@ -138,6 +144,7 @@ function CompetePage() {
 const ERROR_TEXT: Record<SaveError["kind"], string> = {
   network: "השליחה נכשלה, כנראה בגלל קליטה חלשה. הנתונים נשארו בטופס.",
   not_allowed: "התחרות אינה פתוחה כרגע, ולכן לא ניתן לשמור או למחוק תוצאות.",
+  zone_to_top: "מספר הניסיונות ל-Top חייב להיות גדול ממספר הניסיונות שדיווחת ל-Zone.",
   other: "השמירה נכשלה. הנתונים נשארו בטופס, נסו שוב.",
 };
 
@@ -183,9 +190,13 @@ function ResultDialog({
   const failure = save.error ?? remove.error;
   const failureKind = failure instanceof SaveError ? failure.kind : failure ? "other" : null;
   const validAttempts = Number.isInteger(attempts) && attempts >= 1 && attempts <= 999;
+  // A Top after a reported Zone needs more attempts; the database enforces the same rule.
+  const zoneAttempts = existing?.resultType === "zone" ? existing.attempts : null;
+  const zoneToTopBlocked =
+    zoneAttempts !== null && resultType === "top" && validAttempts && attempts <= zoneAttempts;
 
   function send() {
-    if (!resultType || !validAttempts) return;
+    if (!resultType || !validAttempts || zoneToTopBlocked) return;
     save.mutate({ competitorId, routeNumber: route.routeNumber, resultType, attempts });
   }
 
@@ -270,13 +281,18 @@ function ResultDialog({
                 {!validAttempts && (
                   <p className="text-sm text-destructive">מספר הניסיונות חייב להיות מספר שלם, 1 לפחות.</p>
                 )}
+                {zoneToTopBlocked && zoneAttempts !== null && (
+                  <p role="alert" className="text-sm font-medium text-destructive">
+                    {zoneToTopMessage(zoneAttempts)}
+                  </p>
+                )}
               </div>
 
               {failureKind && <FormError>{ERROR_TEXT[failureKind]}</FormError>}
 
               <Button
                 className="h-14 w-full text-lg font-bold"
-                disabled={!resultType || !validAttempts || busy}
+                disabled={!resultType || !validAttempts || zoneToTopBlocked || busy}
                 onClick={() => {
                   save.reset();
                   remove.reset();

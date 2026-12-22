@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 import type { ResultType } from "./competition";
 
-export type SaveErrorKind = "not_allowed" | "network" | "other";
+export type SaveErrorKind = "not_allowed" | "network" | "zone_to_top" | "other";
 
 export class SaveError extends Error {
   constructor(public kind: SaveErrorKind) {
@@ -11,9 +11,18 @@ export class SaveError extends Error {
   }
 }
 
+/** Raised by the database when a competitor turns a Zone into a Top without more attempts. */
+const ZONE_TO_TOP_CODE = "ZT001";
+
+/** Shown in the form and when the database refuses the same change. */
+export function zoneToTopMessage(zoneAttempts: number): string {
+  return `דיווחת Zone ב-${zoneAttempts} ניסיונות. מספר הניסיונות ל-Top חייב להיות ${zoneAttempts + 1} או יותר.`;
+}
+
 function classify(error: { code?: string; message?: string } | null): SaveErrorKind {
   if (!error) return "other";
   if (error.code === "42501") return "not_allowed";
+  if (error.code === ZONE_TO_TOP_CODE) return "zone_to_top";
   if (!error.code || /fetch|network|load failed/i.test(error.message ?? "")) return "network";
   return "other";
 }
