@@ -84,6 +84,7 @@ export type Database = {
       }
       competition_settings: {
         Row: {
+          active_categories: Database["public"]["Enums"]["competitor_category"][]
           closes_at: string | null
           id: boolean
           opens_at: string | null
@@ -91,12 +92,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active_categories?: Database["public"]["Enums"]["competitor_category"][]
           closes_at?: string | null
           id?: boolean
           opens_at?: string | null
           updated_at?: string
         }
         Update: {
+          active_categories?: Database["public"]["Enums"]["competitor_category"][]
           closes_at?: string | null
           id?: boolean
           opens_at?: string | null

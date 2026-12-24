@@ -21,9 +21,9 @@ import {
 import { cn } from "@/lib/utils";
 
 const STATUS_TEXT: Record<CompetitionStatus, string> = {
-  not_open: "התחרות טרם נפתחה",
-  open: "התחרות פתוחה",
-  closed: "התחרות הסתיימה",
+  not_open: "התחרות טרם נפתחה לקטגוריה שלך",
+  open: "התחרות פתוחה לקטגוריה שלך",
+  closed: "התחרות סגורה לקטגוריה שלך",
 };
 
 export function StatusPill({ status }: { status: CompetitionStatus }) {

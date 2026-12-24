@@ -10,7 +10,7 @@ import {
   type SessionTokens,
 } from "./auth.server";
 import {
-  competitionStatus,
+  categoryCompetitionStatus,
   isValidNationalId,
   normalizeNationalId,
   type Category,
@@ -54,9 +54,7 @@ async function findCompetitorId(nationalId: string): Promise<string | null> {
 async function tokensFor(nationalId: string): Promise<SessionTokens | null> {
   const { email, password } = competitorCredentials(nationalId);
   const tokens = await retryCompetitorSignIn(() => signInForTokens(email, password));
-  return tokens
-    ? { access_token: tokens.access_token, refresh_token: tokens.refresh_token }
-    : null;
+  return tokens ? { access_token: tokens.access_token, refresh_token: tokens.refresh_token } : null;
 }
 
 export async function loginCompetitor(rawId: string): Promise<CompetitorAuthResult> {
@@ -174,7 +172,10 @@ export async function loadMyData(
       .from("results")
       .select("route_number, result_type, attempts")
       .eq("competitor_id", userId),
-    supabase.from("competition_settings").select("opens_at, closes_at").maybeSingle(),
+    supabase
+      .from("competition_settings")
+      .select("opens_at, closes_at, active_categories")
+      .maybeSingle(),
   ]);
   if (competitorRes.error || routesRes.error || resultsRes.error || settingsRes.error) {
     throw new Error("Loading failed");
@@ -204,9 +205,11 @@ export async function loadMyData(
     competitor: c
       ? { id: c.id, firstName: c.first_name, lastName: c.last_name, category: c.category }
       : null,
-    status: competitionStatus(
+    status: categoryCompetitionStatus(
       settingsRes.data?.opens_at ?? null,
       settingsRes.data?.closes_at ?? null,
+      c?.category ?? null,
+      settingsRes.data?.active_categories ?? [],
     ),
     routes: routes.map((r) => ({
       routeNumber: r.route_number,

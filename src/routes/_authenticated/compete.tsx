@@ -62,8 +62,8 @@ export const Route = createFileRoute("/_authenticated/compete")({
 });
 
 const BLOCKED_TEXT = {
-  not_open: "התחרות טרם נפתחה. אפשר יהיה להזין תוצאות כשהיא תיפתח.",
-  closed: "התחרות הסתיימה, לא ניתן להזין תוצאות.",
+  not_open: "התחרות טרם נפתחה לקטגוריה שלך. אפשר יהיה להזין תוצאות כשהיא תיפתח.",
+  closed: "התחרות סגורה כרגע לקטגוריה שלך. אפשר לצפות בתוצאות, אך לא להזין, לערוך או למחוק אותן.",
 } as const;
 
 function CompetePage() {
@@ -136,7 +136,7 @@ function CompetePage() {
         })}
       </ul>
 
-      {selected && (
+      {selected && open && (
         <ResultDialog
           key={selected.routeNumber}
           competitorId={data.competitor.id}
@@ -151,7 +151,7 @@ function CompetePage() {
 
 const ERROR_TEXT: Record<SaveError["kind"], string> = {
   network: "השליחה נכשלה, כנראה בגלל קליטה חלשה. הנתונים נשארו בטופס.",
-  not_allowed: "התחרות אינה פתוחה כרגע, ולכן לא ניתן לשמור או למחוק תוצאות.",
+  not_allowed: "התחרות אינה פתוחה כרגע לקטגוריה שלך, ולכן לא ניתן לשמור או למחוק תוצאות.",
   zone_to_top: "מספר הניסיונות ל-Top חייב להיות גדול ממספר הניסיונות שדיווחת ל-Zone.",
   other: "השמירה נכשלה. הנתונים נשארו בטופס, נסו שוב.",
 };
@@ -273,7 +273,9 @@ function ResultDialog({
                     step={1}
                     dir="ltr"
                     value={Number.isNaN(attempts) ? "" : attempts}
-                    onChange={(e) => setAttempts(e.target.value === "" ? NaN : Number(e.target.value))}
+                    onChange={(e) =>
+                      setAttempts(e.target.value === "" ? NaN : Number(e.target.value))
+                    }
                     className="h-14 text-center text-2xl font-bold"
                   />
                   <Button
@@ -287,7 +289,9 @@ function ResultDialog({
                   </Button>
                 </div>
                 {!validAttempts && (
-                  <p className="text-sm text-destructive">מספר הניסיונות חייב להיות מספר שלם, 1 לפחות.</p>
+                  <p className="text-sm text-destructive">
+                    מספר הניסיונות חייב להיות מספר שלם, 1 לפחות.
+                  </p>
                 )}
                 {zoneToTopBlocked && zoneAttempts !== null && (
                   <p role="alert" className="text-sm font-medium text-destructive">

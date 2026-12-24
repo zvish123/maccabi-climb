@@ -12,6 +12,24 @@ export const CATEGORIES = [
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
+export const MASTERS_CATEGORIES: readonly Category[] = ["masters_women", "masters_men"];
+export const OTHER_CATEGORIES: readonly Category[] = CATEGORIES.filter(
+  (category) => !MASTERS_CATEGORIES.includes(category),
+);
+
+/** Mirrors the database category gate; called on the server for competitor DTOs. */
+export function categoryCompetitionStatus(
+  opensAt: string | null,
+  closesAt: string | null,
+  category: Category | null,
+  activeCategories: readonly Category[],
+  now: Date = new Date(),
+): CompetitionStatus {
+  const status = competitionStatus(opensAt, closesAt, now);
+  if (status !== "open") return status;
+  return category !== null && activeCategories.includes(category) ? "open" : "closed";
+}
+
 export const UNION_CATEGORIES = ["general_women", "general_men"] as const;
 export type UnionCategory = (typeof UNION_CATEGORIES)[number];
 export type AnyCategory = Category | UnionCategory;

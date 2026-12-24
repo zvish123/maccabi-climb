@@ -18,3 +18,5 @@
 - [x] Automatic competitor sign-in retries with "מתחברים…" and a clear final failure (from the load-test finding)
 - [x] Competitor-only grade table: one row per grade with Top and Zone points
 - [ ] Recommendation: have competitors register before the day to avoid a simultaneous sign-in burst
+
+- [x] Category-specific opening: Masters stage and non-Masters stage, individual selection, database gate, 6 rule tests and mocked operator screen checks (no live competition writes)

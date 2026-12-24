@@ -25,10 +25,14 @@ export const settingsOptions = queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase
       .from("competition_settings")
-      .select("opens_at, closes_at")
+      .select("opens_at, closes_at, active_categories")
       .maybeSingle();
     if (error) throw error;
-    return { opensAt: data?.opens_at ?? null, closesAt: data?.closes_at ?? null };
+    return {
+      opensAt: data?.opens_at ?? null,
+      closesAt: data?.closes_at ?? null,
+      activeCategories: data?.active_categories ?? [],
+    };
   },
   refetchInterval: 30_000,
 });
