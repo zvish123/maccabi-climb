@@ -38,3 +38,4 @@ use the editor.
 - `audit_log` is written only by the `audit_row` trigger; no code inserts, updates or deletes it. Why: the log must be tamper-proof.
 - Login limits are ad-hoc counters in `login_attempts` (no platform rate limiter exists); the owner accepted this trade-off.
 - Operator pages are under `/admin/*` (gated), operator sign-in pages under `/operator/*` (public). Operator permissions in RLS go through `is_operator()`, which is false until the initial password is replaced.
+- AI text goes through `@lovable.dev/ai-gateway` in `*.server.ts`, only on an operator's click, and only rephrases facts the server already computed. Why: every call is billed, and scores must never come from a model.

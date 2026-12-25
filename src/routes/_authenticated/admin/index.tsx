@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { FormError } from "@/components/competition/brand";
 import { CompetitorDetailDialog } from "@/components/competition/competitor-detail-dialog";
 import { RouteSwatch } from "@/components/competition/route-swatch";
+import { StageSummaries } from "@/components/competition/stage-summaries";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -50,6 +51,10 @@ export const Route = createFileRoute("/_authenticated/admin/")({
     meta: [
       { title: "טבלת תוצאות – מפעיל – אליפות מכבי הפתוחה 2026" },
       { name: "description", content: "דירוג המתחרים לפי קטגוריה, מתעדכן בזמן אמת." },
+      { property: "og:title", content: "טבלת תוצאות וסיכום שלבים – אליפות מכבי הפתוחה 2026" },
+      { property: "og:description", content: "דירוג לפי קטגוריה וסיכום לכל שלב." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -87,6 +92,8 @@ function ResultsTablePage() {
 
   return (
     <div className="space-y-5">
+      <StageSummaries />
+
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold">טבלת תוצאות</h1>

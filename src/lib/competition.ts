@@ -54,6 +54,23 @@ export const UNION_MEMBERS: Record<UnionCategory, readonly Category[]> = {
 };
 
 export const ALL_CATEGORIES: readonly AnyCategory[] = [...CATEGORIES, ...UNION_CATEGORIES];
+
+export const STAGES = ["masters", "others"] as const;
+export type Stage = (typeof STAGES)[number];
+export const STAGE_LABELS: Record<Stage, string> = {
+  masters: "שלב 1 — מאסטרס",
+  others: "שלב 2 — שאר הקטגוריות",
+};
+/** Registration categories that compete in each stage. */
+export const STAGE_CATEGORIES: Record<Stage, readonly Category[]> = {
+  masters: MASTERS_CATEGORIES,
+  others: OTHER_CATEGORIES,
+};
+/** Union categories ranked from each stage's competitors. */
+export const STAGE_UNIONS: Record<Stage, readonly UnionCategory[]> = {
+  masters: [],
+  others: UNION_CATEGORIES,
+};
 export const DEFAULT_OPERATOR_CATEGORY: AnyCategory = "masters_women";
 
 export function isCategory(value: unknown): value is Category {

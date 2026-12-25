@@ -20,3 +20,5 @@
 - [ ] Recommendation: have competitors register before the day to avoid a simultaneous sign-in burst
 
 - [x] Category-specific opening: Masters stage and non-Masters stage, individual selection, database gate, 6 rule tests and mocked operator screen checks (no live competition writes)
+- [x] Operator dashboard: separate summary per stage (participants, places 1–3, on-demand AI text)
+- [ ] Not checked: the stage summary with real results from the operator's own account (no results exist yet)

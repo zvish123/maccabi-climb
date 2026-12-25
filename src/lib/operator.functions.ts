@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-import { CATEGORIES, UNION_CATEGORIES } from "./competition";
+import { CATEGORIES, STAGES, UNION_CATEGORIES } from "./competition";
 import {
   listCompetitors,
   loadAllLeaderboards,
@@ -13,6 +13,7 @@ import {
   operatorDeleteCompetitor,
   operatorUpdateCompetitor,
 } from "./operator.server";
+import { loadStageSummaries, writeStageText } from "./stage-summary.server";
 
 const nameSchema = z.string().trim().min(1).max(50);
 
@@ -30,6 +31,15 @@ export const getLeaderboard = createServerFn({ method: "GET" })
 export const getAllLeaderboards = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => loadAllLeaderboards(context.supabase));
+
+export const getStageSummaries = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => loadStageSummaries(context.supabase));
+
+export const generateStageText = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ stage: z.enum(STAGES) }).parse(d))
+  .handler(async ({ data, context }) => writeStageText(context.supabase, data.stage));
 
 export const getCompetitors = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
